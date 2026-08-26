@@ -33,3 +33,30 @@
 - 도시별 humidity와 wind 데이터 추가
 - 산책, 러닝, 자전거 선택 기능
 - 비 또는 맑음·구름 상태에 따른 기본 야외활동 가능 여부 표시
+
+## Composition API
+
+### Code Challenge
+
+- `ref`와 `reactive`를 이용한 원시 값, 객체, 배열 상태 변경
+- 일반 method와 `computed`의 실행 방식 및 caching 차이
+- 단일 source와 multi-source `watch`
+- 중첩 객체의 deep watch와 reactive 데이터 watch
+- `watchEffect`의 반응형 의존성 자동 추적
+
+### Weather Composition
+
+- `weatherList`와 `searchQuery`에서 파생되는 `filteredWeatherList`를 computed로 구현
+- `selectedCityInfo`를 watch하여 선택 도시와 날씨 상태를 콘솔에 기록
+- `searchQuery`를 watchEffect로 자동 추적하여 현재 검색어를 콘솔에 기록
+
+### Customization
+
+- `selectedActivity`를 야외활동 선택 원본 상태로 유지
+- 선택 도시의 기온, 상태, 습도, 바람과 활동 종류로 `activityScore` 계산
+- 100점에서 비, 27℃ 이상 기온, 75% 이상 습도, 4m/s 이상 바람에 활동별 감점 적용
+- 비에는 자전거와 러닝, 높은 기온·습도에는 러닝, 강한 바람에는 자전거를 더 크게 감점
+- `selectedActivity` watcher로 활동 변경 메시지와 콘솔 기록 갱신
+
+- computed를 사용한 이유: 검색 결과와 활동 점수는 원본 상태에서 계산되는 파생값이며, 의존 상태가 바뀔 때만 다시 계산하면 되기 때문입니다.
+- watch를 사용한 이유: 도시나 활동 선택이 실제로 변경된 사건에 반응해 로그와 상태 메시지 같은 부수효과를 실행하기 위해서입니다.

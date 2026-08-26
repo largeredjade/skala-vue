@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 
 const weatherList = ref([
   {
@@ -28,25 +28,77 @@ const weatherList = ref([
   },
 ])
 
-const searchText = ref('')
-const visibleWeatherList = ref(weatherList.value)
-const selectedCityMessage = ref('날씨 카드를 선택해 주세요.')
+const searchQuery = ref('')
+const selectedCityInfo = ref(null)
 const selectedActivity = ref('산책')
+const activityChangeMessage = ref('산책 활동을 선택했습니다.')
 
 function searchCity(event) {
-  searchText.value = event.target.value
-  const keyword = searchText.value.trim()
-
-  visibleWeatherList.value = weatherList.value.filter((city) => city.name.includes(keyword))
+  searchQuery.value = event.target.value
 }
 
 function selectCity(city) {
-  selectedCityMessage.value = `${city.name}이 선택되었습니다.`
+  selectedCityInfo.value = city
 }
 
 function showDetails(city) {
   window.alert(`도시: ${city.name}\n기온: ${city.temp}℃\n날씨 상태: ${city.status}`)
 }
+
+const filteredWeatherList = computed(() => {
+  const keyword = searchQuery.value.trim()
+  return weatherList.value.filter((city) => city.name.includes(keyword))
+})
+
+const activityScore = computed(() => {
+  if (!selectedCityInfo.value) {
+    return null
+  }
+
+  const city = selectedCityInfo.value
+  let score = 100
+
+  if (city.status === '비') {
+    if (selectedActivity.value === '산책') score -= 35
+    if (selectedActivity.value === '러닝') score -= 50
+    if (selectedActivity.value === '자전거') score -= 60
+  }
+
+  if (city.temp >= 27) {
+    if (selectedActivity.value === '산책') score -= 10
+    if (selectedActivity.value === '러닝') score -= 20
+    if (selectedActivity.value === '자전거') score -= 10
+  }
+
+  if (city.humidity >= 75) {
+    if (selectedActivity.value === '산책') score -= 10
+    if (selectedActivity.value === '러닝') score -= 20
+    if (selectedActivity.value === '자전거') score -= 10
+  }
+
+  if (city.wind >= 4) {
+    if (selectedActivity.value === '산책') score -= 5
+    if (selectedActivity.value === '러닝') score -= 10
+    if (selectedActivity.value === '자전거') score -= 30
+  }
+
+  return Math.max(0, Math.min(100, score))
+})
+
+watch(selectedCityInfo, (newCity, oldCity) => {
+  if (newCity) {
+    console.log('선택 도시 변경:', oldCity?.name ?? '없음', '→', newCity.name, newCity.status)
+  }
+})
+
+watch(selectedActivity, (newActivity, oldActivity) => {
+  activityChangeMessage.value = `${oldActivity}에서 ${newActivity}(으)로 활동을 변경했습니다.`
+  console.log('선택 활동 변경:', oldActivity, '→', newActivity)
+})
+
+watchEffect(() => {
+  console.log('현재 검색어:', searchQuery.value)
+})
 </script>
 
 <template>
@@ -66,7 +118,7 @@ function showDetails(city) {
           id="city-search"
           type="search"
           placeholder="서울, 수원, 부산"
-          :value="searchText"
+          :value="searchQuery"
           @input="searchCity"
         />
       </label>
@@ -86,13 +138,30 @@ function showDetails(city) {
           <span>자전거</span>
         </label>
       </fieldset>
+      <p class="activity-change-message">{{ activityChangeMessage }}</p>
     </section>
 
-    <p class="status-bar" aria-live="polite">{{ selectedCityMessage }}</p>
+    <p class="status-bar" aria-live="polite">
+      <template v-if="selectedCityInfo">
+        {{ selectedCityInfo.name }}이 선택되었습니다. 현재 날씨는
+        {{ selectedCityInfo.status }}입니다.
+      </template>
+      <template v-else>날씨 카드를 선택해 주세요.</template>
+    </p>
+
+    <section v-if="selectedCityInfo" class="score-panel" aria-live="polite">
+      <div>
+        <p class="score-label">{{ selectedCityInfo.name }} · {{ selectedActivity }} 적합도</p>
+        <strong>{{ activityScore }}<span>점</span></strong>
+      </div>
+      <p v-if="activityScore >= 80">활동하기 좋은 조건이에요.</p>
+      <p v-else-if="activityScore >= 60">날씨를 살피며 가볍게 활동하세요.</p>
+      <p v-else>오늘은 실내 활동을 추천해요.</p>
+    </section>
 
     <section class="weather-grid" aria-label="도시별 날씨">
       <article
-        v-for="city in visibleWeatherList"
+        v-for="city in searchQuery.trim() ? filteredWeatherList : weatherList"
         :key="city.id"
         class="weather-card"
         @click="selectCity(city)"
@@ -139,8 +208,8 @@ function showDetails(city) {
       </article>
     </section>
 
-    <p v-if="visibleWeatherList.length === 0" class="empty-message">
-      검색한 도시가 없습니다. 서울, 수원, 부산 중에서 검색해 주세요.
+    <p v-if="searchQuery.trim() && filteredWeatherList.length === 0" class="empty-message">
+      검색 결과와 일치하는 도시가 없습니다.
     </p>
   </main>
 </template>
@@ -266,6 +335,12 @@ h1 {
   outline: 3px solid rgb(85 169 152 / 30%);
 }
 
+.activity-change-message {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 .status-bar {
   margin: 1.25rem 0;
   padding: 0.85rem 1rem;
@@ -273,6 +348,42 @@ h1 {
   font-weight: 650;
   background: var(--mint);
   border-radius: 0.8rem;
+}
+
+.score-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  color: #ffffff;
+  background: var(--green);
+  border-radius: 1rem;
+}
+
+.score-label {
+  margin-bottom: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.score-panel strong {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score-panel strong span {
+  margin-left: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.score-panel > p {
+  font-weight: 700;
+  text-align: right;
 }
 
 .weather-grid {
@@ -447,6 +558,15 @@ h1 {
 
   .weather-card {
     min-height: auto;
+  }
+
+  .score-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .score-panel > p {
+    text-align: left;
   }
 }
 
