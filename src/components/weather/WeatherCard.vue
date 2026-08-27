@@ -1,0 +1,224 @@
+<script setup>
+const props = defineProps({
+  city: {
+    type: Object,
+    required: true,
+  },
+  selectedActivity: {
+    type: String,
+    required: true,
+  },
+})
+
+const emit = defineEmits(['select-card', 'click-detail'])
+
+function selectCard() {
+  emit('select-card', props.city)
+}
+
+function clickDetail() {
+  emit('click-detail', props.city)
+}
+</script>
+
+<template>
+  <article class="weather-card" @click="selectCard">
+    <div class="card-heading">
+      <div>
+        <p class="city-label">CITY</p>
+        <h2>{{ city.name }}</h2>
+      </div>
+      <span class="weather-status">{{ city.status }}</span>
+    </div>
+
+    <div class="temperature-row">
+      <strong>{{ city.temp }}<span>℃</span></strong>
+      <span v-if="city.temp >= 25" class="temperature-label hot">더움</span>
+      <span v-else class="temperature-label cool">선선함</span>
+    </div>
+
+    <dl class="weather-details">
+      <div>
+        <dt>습도</dt>
+        <dd>{{ city.humidity }}%</dd>
+      </div>
+      <div>
+        <dt>바람</dt>
+        <dd>{{ city.wind }}m/s</dd>
+      </div>
+    </dl>
+
+    <div class="activity-guide">
+      <p class="guide-title">{{ selectedActivity }} 안내</p>
+      <p v-if="city.status === '비'" class="not-recommended">
+        비가 내려 {{ selectedActivity }} 활동을 추천하지 않아요.
+      </p>
+      <p v-else-if="city.status === '맑음' || city.status === '구름'" class="available">
+        현재 날씨에는 {{ selectedActivity }} 활동이 가능해요.
+      </p>
+      <p v-else>외출 전에 날씨를 다시 확인해 주세요.</p>
+    </div>
+
+    <button type="button" class="detail-button" @click.stop="clickDetail">상세보기</button>
+  </article>
+</template>
+
+<style scoped>
+.weather-card {
+  display: flex;
+  min-height: 440px;
+  padding: 1.5rem;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: 0 14px 40px rgb(28 68 61 / 6%);
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.weather-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 45px rgb(28 68 61 / 12%);
+}
+
+.card-heading,
+.temperature-row,
+.weather-details,
+.weather-details div {
+  display: flex;
+  align-items: center;
+}
+
+.card-heading,
+.temperature-row {
+  justify-content: space-between;
+}
+
+.city-label {
+  margin-bottom: 0.5rem;
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.card-heading h2 {
+  font-size: 1.6rem;
+  font-weight: 750;
+}
+
+.weather-status {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 750;
+  background: #eef5f3;
+  border-radius: 999px;
+}
+
+.temperature-row {
+  padding: 2.25rem 0;
+}
+
+.temperature-row strong {
+  font-size: 3.5rem;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.temperature-row strong span {
+  margin-left: 0.2rem;
+  color: var(--muted);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.temperature-label {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 750;
+  border-radius: 999px;
+}
+
+.temperature-label.hot {
+  color: #a33a20;
+  background: #fff0e8;
+}
+
+.temperature-label.cool {
+  color: #176b87;
+  background: #e6f7fb;
+}
+
+.weather-details {
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.weather-details div {
+  flex: 1;
+  justify-content: space-between;
+  padding: 0.7rem;
+  background: #f7faf9;
+  border-radius: 0.65rem;
+}
+
+.weather-details dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.weather-details dd {
+  margin: 0;
+  font-weight: 750;
+}
+
+.activity-guide {
+  min-height: 98px;
+  margin-bottom: 1rem;
+  padding: 0.85rem;
+  background: var(--mint);
+  border-radius: 0.75rem;
+}
+
+.guide-title {
+  margin-bottom: 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.activity-guide p:last-child {
+  color: #315b53;
+  font-size: 0.88rem;
+}
+
+.activity-guide .not-recommended {
+  color: #9f3a26;
+}
+
+.detail-button {
+  width: 100%;
+  margin-top: auto;
+  padding: 0.75rem;
+  color: var(--green);
+  font-weight: 750;
+  background: transparent;
+  border: 1px solid #8cc9bd;
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+
+.detail-button:hover {
+  background: #f0faf7;
+}
+
+@media (max-width: 820px) {
+  .weather-card {
+    min-height: auto;
+  }
+}
+</style>

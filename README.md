@@ -60,3 +60,27 @@
 
 - computed를 사용한 이유: 검색 결과와 활동 점수는 원본 상태에서 계산되는 파생값이며, 의존 상태가 바뀔 때만 다시 계산하면 되기 때문입니다.
 - watch를 사용한 이유: 도시나 활동 선택이 실제로 변경된 사건에 반응해 로그와 상태 메시지 같은 부수효과를 실행하기 위해서입니다.
+
+## Vue Components
+
+### Code Challenge
+
+- 마운트, 업데이트, 언마운트 시점의 Lifecycle Hook과 콘솔 로그
+- `defineProps`와 `defineEmits`를 이용한 Parent → Child 데이터 및 Child → Parent event 전달
+- Default Slot, Named Slot, Scoped Slot 사용
+
+### Weather Component
+
+- `WeatherParent`: 날씨·검색·선택·활동 상태와 computed 및 watcher 소유
+- `BaseDashboardCard`: 검색, 요약, 카드 목록을 받는 named/default slot 레이아웃
+- `SearchBar`: 검색어 props를 표시하고 `update-query` event 전달
+- `WeatherCard`: 도시와 선택 활동 props를 표시하고 `select-card`, `click-detail` event 전달
+
+### Customization
+
+- `ActivityRecommendation` Component에 선택 도시, 활동, 활동 점수를 props로 전달
+- 활동 추천은 사용자 입력 event가 없는 표시 전용이므로 불필요한 emits를 추가하지 않음
+
+- Props 사용 위치: 검색어, 도시 날씨, 선택 활동, 추천 점수를 부모에서 각 표시 Component로 전달합니다.
+- Emits 사용 위치: SearchBar와 WeatherCard의 사용자 입력·클릭을 상태 소유자인 WeatherParent에 알립니다.
+- Slot 사용 위치: BaseDashboardCard에 검색 UI, 선택 요약, 날씨 카드 목록을 주입합니다.
