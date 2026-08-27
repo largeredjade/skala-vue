@@ -159,7 +159,7 @@
 #### Weather UI
 
 - Element Plus를 앱에 전역 등록하고 기본 CSS 적용
-- 도시 검색을 `el-input`, 활동 선택을 `el-segmented`와 `el-select`로 교체
+- 활동 선택을 `el-segmented`와 `el-select`로 교체하고 검색은 `:value + @input` 방식 유지
 - 날씨 카드를 `el-card`, 날씨 상태를 `el-tag`, 상세보기를 `el-button`으로 표시
 - 단위 전환과 API 재요청 버튼에 `el-button` 적용
 - 활동 적합도를 `el-progress`, API 오류 안내를 ElMessage로 표시
