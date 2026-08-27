@@ -5,9 +5,11 @@ import BaseDashboardCard from './BaseDashboardCard.vue'
 import SearchBar from './SearchBar.vue'
 import WeatherCard from './WeatherCard.vue'
 
+const emit = defineEmits(['show-detail'])
+
 const weatherList = ref([
   {
-    id: 1,
+    id: 'city_01',
     name: '서울',
     temp: 27,
     status: '맑음',
@@ -15,7 +17,7 @@ const weatherList = ref([
     wind: 2.1,
   },
   {
-    id: 2,
+    id: 'city_02',
     name: '수원',
     temp: 23,
     status: '구름',
@@ -23,7 +25,7 @@ const weatherList = ref([
     wind: 1.7,
   },
   {
-    id: 3,
+    id: 'city_03',
     name: '부산',
     temp: 21,
     status: '비',
@@ -46,7 +48,10 @@ function selectCity(city) {
 }
 
 function showDetails(city) {
-  window.alert(`도시: ${city.name}\n기온: ${city.temp}℃\n날씨 상태: ${city.status}`)
+  emit('show-detail', {
+    cityId: city.id,
+    activity: selectedActivity.value,
+  })
 }
 
 const filteredWeatherList = computed(() => {
@@ -106,7 +111,7 @@ watchEffect(() => {
 </script>
 
 <template>
-  <main class="weather-app">
+  <div class="weather-app">
     <section class="hero">
       <p class="eyebrow">WEATHER ACTIVITY</p>
       <h1>오늘, 밖으로 나가도 좋을까요?</h1>
@@ -169,7 +174,7 @@ watchEffect(() => {
     <p v-if="searchQuery.trim() && filteredWeatherList.length === 0" class="empty-message">
       검색 결과와 일치하는 도시가 없습니다.
     </p>
-  </main>
+  </div>
 </template>
 
 <style scoped>

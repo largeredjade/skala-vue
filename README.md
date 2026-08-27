@@ -84,3 +84,14 @@
 - Props 사용 위치: 검색어, 도시 날씨, 선택 활동, 추천 점수를 부모에서 각 표시 Component로 전달합니다.
 - Emits 사용 위치: SearchBar와 WeatherCard의 사용자 입력·클릭을 상태 소유자인 WeatherParent에 알립니다.
 - Slot 사용 위치: BaseDashboardCard에 검색 UI, 선택 요약, 날씨 카드 목록을 주입합니다.
+
+## Vue Router
+
+- `RouterLink` / `RouterView`: App Navigation과 route별 View 출력에 사용
+- Lazy Loading: `src/router/index.js`에서 모든 View를 동적 import
+- Catch-all Route: 정의되지 않은 URL을 `NotFoundView`로 연결
+- Dynamic Route `/weather/:cityId`: route param으로 도시 상세 데이터 선택
+- `router.push()` Programmatic Navigation: `WeatherHomeView`에서 상세보기 event를 동적 경로로 이동
+- `WeatherDetailView`: Mock Data를 사용한 도시 날씨와 활동 추천 상세 화면
+- `WeatherAboutView`: Weather Activity 서비스 소개와 메인 RouterLink 제공
+- `ActivityGuideView` Customization: 산책, 러닝, 자전거가 민감한 날씨 조건 안내
