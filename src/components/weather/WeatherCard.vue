@@ -32,7 +32,7 @@ function clickDetail() {
         <p class="city-label">CITY</p>
         <h2>{{ city.name }}</h2>
       </div>
-      <span class="weather-status">{{ city.status }}</span>
+      <span class="weather-status">{{ city.description }}</span>
     </div>
 
     <div class="temperature-row">
@@ -51,6 +51,14 @@ function clickDetail() {
       <div>
         <dt>바람</dt>
         <dd>{{ city.wind }}m/s</dd>
+      </div>
+      <div>
+        <dt>대기질</dt>
+        <dd>AQI {{ city.aqi }}</dd>
+      </div>
+      <div>
+        <dt>자외선</dt>
+        <dd>UV {{ city.uvIndex }}</dd>
       </div>
     </dl>
 
@@ -92,7 +100,6 @@ function clickDetail() {
 
 .card-heading,
 .temperature-row,
-.weather-details,
 .weather-details div {
   display: flex;
   align-items: center;
@@ -161,6 +168,8 @@ function clickDetail() {
 }
 
 .weather-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   margin-bottom: 1rem;
 }

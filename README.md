@@ -114,3 +114,25 @@
 - `activityStore`에서 `selectedActivity`, `activityLabel`, `setActivity` 관리
 - 메인과 상세 View에서 같은 산책, 러닝, 자전거 선택 상태 공유
 - selectedActivity를 Store로 옮긴 이유: 메인과 상세 페이지에서 같은 활동 선택을 공유하기 위해 전역 상태로 관리합니다.
+
+## Axios
+
+### Code Challenge
+
+- Axios 설치 및 `async` / `await`, `try` / `catch`를 사용한 성공·실패 처리
+- `AxiosWeatherExample`에서 OpenWeather Current Weather 응답 표시
+- `AxiosJsonExample`에서 JSONPlaceholder 게시물 JSON 응답 표시
+
+### Weather Axios
+
+- OpenWeather Current Weather API에서 도시명, 기온, 날씨 상태·설명, 습도, 풍속, 좌표 사용
+- OpenWeather Air Pollution API의 `list[0].main.aqi` 값 사용
+- Open-Meteo Forecast API의 당일 `daily.uv_index_max` 값 사용
+- 실제 응답을 기존 날씨 카드 형태로 정규화하고 로딩·실패·성공 상태 표시
+- 환경변수 `VITE_OPENWEATHER_API_KEY`를 사용하고 `.env.example`에 설정 예시 제공
+
+### Customization
+
+- AQI 3·4·5 단계에서 활동 점수를 각각 10·25·35점 감점
+- UV 6 이상에서 5점, UV 8 이상에서 활동에 따라 10~15점 감점
+- 기존 비, 기온, 습도, 풍속 기준과 실제 AQI·UV 데이터를 야외활동 추천에 함께 반영

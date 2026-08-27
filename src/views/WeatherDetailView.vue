@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import ActivityRecommendation from '../components/weather/ActivityRecommendation.vue'
+import { fetchWeatherByCity, getWeatherErrorMessage, weatherCityList } from '../services/weatherApi'
 import { useActivityStore } from '../stores/activityStore'
 import { useConfigStore } from '../stores/configStore'
 
@@ -9,44 +10,31 @@ const route = useRoute()
 const activityStore = useActivityStore()
 const configStore = useConfigStore()
 
-const weatherList = [
-  {
-    id: 'city_01',
-    name: '서울',
-    temp: 27,
-    status: '맑음',
-    humidity: 48,
-    wind: 2.1,
-  },
-  {
-    id: 'city_02',
-    name: '수원',
-    temp: 23,
-    status: '구름',
-    humidity: 61,
-    wind: 1.7,
-  },
-  {
-    id: 'city_03',
-    name: '부산',
-    temp: 21,
-    status: '비',
-    humidity: 82,
-    wind: 4.3,
-  },
-]
-
 const selectedCityInfo = ref(null)
-const isReady = ref(false)
+const loading = ref(true)
+const error = ref('')
 const activityOptions = ['산책', '러닝', '자전거']
 const selectedActivity = computed({
   get: () => activityStore.selectedActivity,
   set: (activity) => activityStore.setActivity(activity),
 })
 
-onMounted(() => {
-  selectedCityInfo.value = weatherList.find((city) => city.id === route.params.cityId) ?? null
-  isReady.value = true
+onMounted(async () => {
+  const city = weatherCityList.find((item) => item.id === route.params.cityId)
+
+  if (!city) {
+    error.value = '도시 정보를 찾을 수 없습니다.'
+    loading.value = false
+    return
+  }
+
+  try {
+    selectedCityInfo.value = await fetchWeatherByCity(city)
+  } catch (requestError) {
+    error.value = getWeatherErrorMessage(requestError)
+  } finally {
+    loading.value = false
+  }
 })
 
 const displayTemperature = computed(() => {
@@ -90,6 +78,18 @@ const activityScore = computed(() => {
     if (selectedActivity.value === '자전거') score -= 30
   }
 
+  if (city.aqi === 3) score -= 10
+  if (city.aqi === 4) score -= 25
+  if (city.aqi === 5) score -= 35
+
+  if (city.uvIndex >= 8) {
+    if (selectedActivity.value === '산책') score -= 15
+    if (selectedActivity.value === '러닝') score -= 10
+    if (selectedActivity.value === '자전거') score -= 15
+  } else if (city.uvIndex >= 6) {
+    score -= 5
+  }
+
   return Math.max(0, Math.min(100, score))
 })
 </script>
@@ -98,7 +98,14 @@ const activityScore = computed(() => {
   <div class="detail-view">
     <RouterLink class="back-link" to="/">← 메인 대시보드</RouterLink>
 
-    <p v-if="!isReady" class="loading-message">도시 날씨를 불러오는 중입니다.</p>
+    <p v-if="loading" class="loading-message">실제 도시 날씨를 불러오는 중입니다.</p>
+
+    <section v-else-if="error" class="missing-city">
+      <p class="eyebrow">WEATHER ERROR</p>
+      <h1>날씨 정보를 표시할 수 없습니다.</h1>
+      <p>{{ error }}</p>
+      <RouterLink to="/">날씨 목록으로 돌아가기</RouterLink>
+    </section>
 
     <template v-else-if="selectedCityInfo">
       <header class="detail-heading">
@@ -106,7 +113,7 @@ const activityScore = computed(() => {
           <p class="eyebrow">WEATHER DETAIL</p>
           <h1>{{ selectedCityInfo.name }}</h1>
         </div>
-        <span>{{ selectedCityInfo.status }}</span>
+        <span>{{ selectedCityInfo.description }}</span>
       </header>
 
       <dl class="weather-detail-list">
@@ -116,7 +123,7 @@ const activityScore = computed(() => {
         </div>
         <div>
           <dt>날씨</dt>
-          <dd>{{ selectedCityInfo.status }}</dd>
+          <dd>{{ selectedCityInfo.description }}</dd>
         </div>
         <div>
           <dt>습도</dt>
@@ -125,6 +132,22 @@ const activityScore = computed(() => {
         <div>
           <dt>풍속</dt>
           <dd>{{ selectedCityInfo.wind }}m/s</dd>
+        </div>
+        <div>
+          <dt>위도</dt>
+          <dd>{{ selectedCityInfo.coordinates.latitude }}</dd>
+        </div>
+        <div>
+          <dt>경도</dt>
+          <dd>{{ selectedCityInfo.coordinates.longitude }}</dd>
+        </div>
+        <div>
+          <dt>대기질</dt>
+          <dd>AQI {{ selectedCityInfo.aqi }}</dd>
+        </div>
+        <div>
+          <dt>오늘 최대 UV</dt>
+          <dd>{{ selectedCityInfo.uvIndex }}</dd>
         </div>
       </dl>
 
@@ -142,13 +165,6 @@ const activityScore = computed(() => {
         :activity-score="activityScore"
       />
     </template>
-
-    <section v-else class="missing-city">
-      <p class="eyebrow">CITY NOT FOUND</p>
-      <h1>도시 정보를 찾을 수 없습니다.</h1>
-      <p>올바른 도시 카드를 선택해서 다시 확인해 주세요.</p>
-      <RouterLink to="/">날씨 목록으로 돌아가기</RouterLink>
-    </section>
   </div>
 </template>
 

@@ -21,9 +21,13 @@ defineProps({
       <p class="score-label">{{ selectedCityInfo.name }} · {{ selectedActivity }} 적합도</p>
       <strong>{{ activityScore }}<span>점</span></strong>
     </div>
-    <p v-if="activityScore >= 80">활동하기 좋은 조건이에요.</p>
-    <p v-else-if="activityScore >= 60">날씨를 살피며 가볍게 활동하세요.</p>
-    <p v-else>오늘은 실내 활동을 추천해요.</p>
+    <div class="recommendation-copy">
+      <p v-if="activityScore >= 80">활동하기 좋은 조건이에요.</p>
+      <p v-else-if="activityScore >= 60">날씨를 살피며 가볍게 활동하세요.</p>
+      <p v-else>오늘은 실내 활동을 추천해요.</p>
+      <small v-if="selectedCityInfo.aqi >= 4">대기질이 좋지 않아 활동 시간을 줄여 주세요.</small>
+      <small v-if="selectedCityInfo.uvIndex >= 6">UV가 높아 자외선 차단이 필요해요.</small>
+    </div>
   </section>
 </template>
 
@@ -59,9 +63,17 @@ defineProps({
   font-weight: 650;
 }
 
-.score-panel > p {
+.recommendation-copy {
+  display: grid;
+  gap: 0.35rem;
   font-weight: 700;
   text-align: right;
+}
+
+.recommendation-copy small {
+  font-size: 0.76rem;
+  font-weight: 550;
+  opacity: 0.78;
 }
 
 @media (max-width: 820px) {
@@ -70,7 +82,7 @@ defineProps({
     flex-direction: column;
   }
 
-  .score-panel > p {
+  .recommendation-copy {
     text-align: left;
   }
 }

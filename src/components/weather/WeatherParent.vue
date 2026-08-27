@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref, watch, watchEffect } from 'vue'
+import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import { useActivityStore } from '../../stores/activityStore'
 import { useConfigStore } from '../../stores/configStore'
+import { fetchWeatherList, getWeatherErrorMessage } from '../../services/weatherApi'
 import ActivityRecommendation from './ActivityRecommendation.vue'
 import BaseDashboardCard from './BaseDashboardCard.vue'
 import SearchBar from './SearchBar.vue'
@@ -11,35 +12,11 @@ const emit = defineEmits(['show-detail'])
 const activityStore = useActivityStore()
 const configStore = useConfigStore()
 
-const weatherList = ref([
-  {
-    id: 'city_01',
-    name: '서울',
-    temp: 27,
-    status: '맑음',
-    humidity: 48,
-    wind: 2.1,
-  },
-  {
-    id: 'city_02',
-    name: '수원',
-    temp: 23,
-    status: '구름',
-    humidity: 61,
-    wind: 1.7,
-  },
-  {
-    id: 'city_03',
-    name: '부산',
-    temp: 21,
-    status: '비',
-    humidity: 82,
-    wind: 4.3,
-  },
-])
-
+const weatherList = ref([])
 const searchQuery = ref('')
 const selectedCityInfo = ref(null)
+const loading = ref(false)
+const error = ref('')
 const activityChangeMessage = ref(`${activityStore.selectedActivity} 활동을 선택했습니다.`)
 
 const selectedActivity = computed({
@@ -58,6 +35,23 @@ function selectCity(city) {
 function showDetails(city) {
   emit('show-detail', city.id)
 }
+
+async function loadWeatherData() {
+  loading.value = true
+  error.value = ''
+  selectedCityInfo.value = null
+
+  try {
+    weatherList.value = await fetchWeatherList()
+  } catch (requestError) {
+    weatherList.value = []
+    error.value = getWeatherErrorMessage(requestError)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadWeatherData)
 
 const filteredWeatherList = computed(() => {
   const keyword = searchQuery.value.trim()
@@ -105,6 +99,18 @@ const activityScore = computed(() => {
     if (selectedActivity.value === '자전거') score -= 30
   }
 
+  if (city.aqi === 3) score -= 10
+  if (city.aqi === 4) score -= 25
+  if (city.aqi === 5) score -= 35
+
+  if (city.uvIndex >= 8) {
+    if (selectedActivity.value === '산책') score -= 15
+    if (selectedActivity.value === '러닝') score -= 10
+    if (selectedActivity.value === '자전거') score -= 15
+  } else if (city.uvIndex >= 6) {
+    score -= 5
+  }
+
   return Math.max(0, Math.min(100, score))
 })
 
@@ -130,7 +136,7 @@ watchEffect(() => {
       <p class="eyebrow">WEATHER ACTIVITY</p>
       <h1>오늘, 밖으로 나가도 좋을까요?</h1>
       <p class="hero-description">
-        도시별 날씨를 살펴보고 산책, 러닝, 자전거 활동 가능 여부를 확인해 보세요.
+        실제 날씨와 대기질, 자외선 정보를 살펴보고 야외활동 가능 여부를 확인해 보세요.
       </p>
     </section>
 
@@ -177,18 +183,32 @@ watchEffect(() => {
         />
       </template>
 
-      <WeatherCard
-        v-for="city in displayedWeatherList"
-        :key="city.id"
-        :city="city"
-        :selected-activity="selectedActivity"
-        :unit-symbol="configStore.unitSymbol"
-        @select-card="selectCity"
-        @click-detail="showDetails"
-      />
+      <div v-if="loading" class="api-state">
+        <p>실제 날씨 데이터를 불러오는 중입니다.</p>
+      </div>
+
+      <div v-else-if="error" class="api-state error-state">
+        <p>{{ error }}</p>
+        <button type="button" @click="loadWeatherData">다시 시도</button>
+      </div>
+
+      <template v-else>
+        <WeatherCard
+          v-for="city in displayedWeatherList"
+          :key="city.id"
+          :city="city"
+          :selected-activity="selectedActivity"
+          :unit-symbol="configStore.unitSymbol"
+          @select-card="selectCity"
+          @click-detail="showDetails"
+        />
+      </template>
     </BaseDashboardCard>
 
-    <p v-if="searchQuery.trim() && filteredWeatherList.length === 0" class="empty-message">
+    <p
+      v-if="!loading && !error && searchQuery.trim() && filteredWeatherList.length === 0"
+      class="empty-message"
+    >
       검색 결과와 일치하는 도시가 없습니다.
     </p>
   </div>
@@ -307,6 +327,31 @@ h1 {
   padding: 3rem 1rem;
   color: var(--muted);
   text-align: center;
+}
+
+.api-state {
+  grid-column: 1 / -1;
+  padding: 3rem 1rem;
+  color: var(--muted);
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.error-state {
+  color: #9f3a26;
+}
+
+.error-state button {
+  margin-top: 1rem;
+  padding: 0.65rem 0.85rem;
+  color: #ffffff;
+  font-weight: 750;
+  background: #176b5b;
+  border: 0;
+  border-radius: 0.65rem;
+  cursor: pointer;
 }
 
 @media (max-width: 820px) {
