@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import { RouterLink, useRoute } from 'vue-router'
 import ActivityRecommendation from '../components/weather/ActivityRecommendation.vue'
 import { fetchWeatherByCity, getWeatherErrorMessage, weatherCityList } from '../services/weatherApi'
@@ -32,6 +33,7 @@ onMounted(async () => {
     selectedCityInfo.value = await fetchWeatherByCity(city)
   } catch (requestError) {
     error.value = getWeatherErrorMessage(requestError)
+    ElMessage.error(error.value)
   } finally {
     loading.value = false
   }
@@ -113,7 +115,7 @@ const activityScore = computed(() => {
           <p class="eyebrow">WEATHER DETAIL</p>
           <h1>{{ selectedCityInfo.name }}</h1>
         </div>
-        <span>{{ selectedCityInfo.description }}</span>
+        <el-tag effect="light" round>{{ selectedCityInfo.description }}</el-tag>
       </header>
 
       <dl class="weather-detail-list">
@@ -151,13 +153,17 @@ const activityScore = computed(() => {
         </div>
       </dl>
 
-      <fieldset class="activity-picker">
-        <legend>현재 선택 활동 · {{ activityStore.activityLabel }}</legend>
-        <label v-for="activity in activityOptions" :key="activity">
-          <input v-model="selectedActivity" type="radio" :value="activity" />
-          <span>{{ activity }}</span>
-        </label>
-      </fieldset>
+      <div class="activity-picker">
+        <label for="detail-activity">현재 선택 활동 · {{ activityStore.activityLabel }}</label>
+        <el-select id="detail-activity" v-model="selectedActivity" aria-label="야외활동 선택">
+          <el-option
+            v-for="activity in activityOptions"
+            :key="activity"
+            :label="activity"
+            :value="activity"
+          />
+        </el-select>
+      </div>
 
       <ActivityRecommendation
         :selected-activity="selectedActivity"
@@ -222,11 +228,11 @@ h1 {
   letter-spacing: -0.055em;
 }
 
-.detail-heading > span {
-  padding: 0.55rem 0.85rem;
+.detail-heading .el-tag {
+  --el-tag-bg-color: var(--mint);
+  --el-tag-border-color: #b9dfd5;
+  --el-tag-text-color: var(--green);
   font-weight: 750;
-  background: var(--mint);
-  border-radius: 999px;
 }
 
 .weather-detail-list {
@@ -256,46 +262,25 @@ h1 {
 }
 
 .activity-picker {
-  display: flex;
-  gap: 0.6rem;
-  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(180px, 0.8fr);
+  align-items: center;
+  gap: 1rem;
   padding: 1.25rem;
   background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 1rem;
 }
 
-.activity-picker legend {
-  padding: 0 0.4rem;
+.activity-picker label {
   color: var(--muted);
   font-size: 0.8rem;
   font-weight: 750;
 }
 
-.activity-picker label {
-  flex: 1;
-  cursor: pointer;
-}
-
-.activity-picker input {
-  position: absolute;
-  opacity: 0;
-}
-
-.activity-picker span {
-  display: grid;
-  height: 2.8rem;
-  place-items: center;
-  font-weight: 750;
+:deep(.el-select__wrapper) {
+  min-height: 2.8rem;
   background: #f7faf9;
-  border: 1px solid var(--line);
-  border-radius: 0.7rem;
-}
-
-.activity-picker input:checked + span {
-  color: #ffffff;
-  background: var(--green);
-  border-color: var(--green);
 }
 
 .missing-city {
@@ -316,7 +301,7 @@ h1 {
   }
 
   .activity-picker {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 }
 </style>

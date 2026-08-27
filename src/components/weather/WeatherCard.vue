@@ -26,13 +26,13 @@ function clickDetail() {
 </script>
 
 <template>
-  <article class="weather-card" @click="selectCard">
+  <el-card class="weather-card" shadow="hover" @click="selectCard">
     <div class="card-heading">
       <div>
         <p class="city-label">CITY</p>
         <h2>{{ city.name }}</h2>
       </div>
-      <span class="weather-status">{{ city.description }}</span>
+      <el-tag class="weather-status" effect="light" round>{{ city.description }}</el-tag>
     </div>
 
     <div class="temperature-row">
@@ -73,24 +73,27 @@ function clickDetail() {
       <p v-else>외출 전에 날씨를 다시 확인해 주세요.</p>
     </div>
 
-    <button type="button" class="detail-button" @click.stop="clickDetail">상세보기</button>
-  </article>
+    <el-button class="detail-button" plain @click.stop="clickDetail">상세보기</el-button>
+  </el-card>
 </template>
 
 <style scoped>
 .weather-card {
-  display: flex;
   min-height: 440px;
-  padding: 1.5rem;
-  flex-direction: column;
-  background: #ffffff;
-  border: 1px solid var(--line);
+  --el-card-border-color: var(--line);
   border-radius: 1.25rem;
   box-shadow: 0 14px 40px rgb(28 68 61 / 6%);
   cursor: pointer;
   transition:
     transform 160ms ease,
     box-shadow 160ms ease;
+}
+
+:deep(.el-card__body) {
+  display: flex;
+  min-height: 438px;
+  padding: 1.5rem;
+  flex-direction: column;
 }
 
 .weather-card:hover {
@@ -124,11 +127,10 @@ function clickDetail() {
 }
 
 .weather-status {
-  padding: 0.4rem 0.7rem;
-  font-size: 0.8rem;
+  --el-tag-bg-color: #eef5f3;
+  --el-tag-border-color: #cfe3de;
+  --el-tag-text-color: #315b53;
   font-weight: 750;
-  background: #eef5f3;
-  border-radius: 999px;
 }
 
 .temperature-row {
@@ -218,21 +220,20 @@ function clickDetail() {
 .detail-button {
   width: 100%;
   margin-top: auto;
-  padding: 0.75rem;
-  color: var(--green);
+  --el-button-border-color: #8cc9bd;
+  --el-button-text-color: var(--green);
+  --el-button-hover-bg-color: #f0faf7;
+  --el-button-hover-border-color: #55a998;
+  --el-button-hover-text-color: var(--green);
   font-weight: 750;
-  background: transparent;
-  border: 1px solid #8cc9bd;
-  border-radius: 0.75rem;
-  cursor: pointer;
-}
-
-.detail-button:hover {
-  background: #f0faf7;
 }
 
 @media (max-width: 820px) {
   .weather-card {
+    min-height: auto;
+  }
+
+  :deep(.el-card__body) {
     min-height: auto;
   }
 }

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref, watch, watchEffect } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useActivityStore } from '../../stores/activityStore'
 import { useConfigStore } from '../../stores/configStore'
 import { fetchWeatherList, getWeatherErrorMessage } from '../../services/weatherApi'
@@ -17,6 +18,7 @@ const searchQuery = ref('')
 const selectedCityInfo = ref(null)
 const loading = ref(false)
 const error = ref('')
+const activityOptions = ['산책', '러닝', '자전거']
 const activityChangeMessage = ref(`${activityStore.selectedActivity} 활동을 선택했습니다.`)
 
 const selectedActivity = computed({
@@ -46,6 +48,7 @@ async function loadWeatherData() {
   } catch (requestError) {
     weatherList.value = []
     error.value = getWeatherErrorMessage(requestError)
+    ElMessage.error(error.value)
   } finally {
     loading.value = false
   }
@@ -145,21 +148,10 @@ watchEffect(() => {
         <div class="controls">
           <SearchBar :query="searchQuery" @update-query="updateSearchQuery" />
 
-          <fieldset class="activity-picker">
-            <legend>원하는 야외활동</legend>
-            <label>
-              <input v-model="selectedActivity" type="radio" value="산책" />
-              <span>산책</span>
-            </label>
-            <label>
-              <input v-model="selectedActivity" type="radio" value="러닝" />
-              <span>러닝</span>
-            </label>
-            <label>
-              <input v-model="selectedActivity" type="radio" value="자전거" />
-              <span>자전거</span>
-            </label>
-          </fieldset>
+          <div class="activity-picker">
+            <span>원하는 야외활동</span>
+            <el-segmented v-model="selectedActivity" :options="activityOptions" size="large" />
+          </div>
 
           <p class="activity-change-message">
             {{ activityChangeMessage }} · 현재 {{ activityStore.activityLabel }}
@@ -189,7 +181,7 @@ watchEffect(() => {
 
       <div v-else-if="error" class="api-state error-state">
         <p>{{ error }}</p>
-        <button type="button" @click="loadWeatherData">다시 시도</button>
+        <el-button type="danger" plain @click="loadWeatherData">다시 시도</el-button>
       </div>
 
       <template v-else>
@@ -261,52 +253,27 @@ h1 {
 }
 
 .activity-picker {
-  display: flex;
-  align-items: end;
+  display: grid;
   gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-.activity-picker legend {
-  position: absolute;
-  display: block;
-  margin-bottom: 0.6rem;
+.activity-picker > span {
   color: var(--muted);
   font-size: 0.8rem;
   font-weight: 700;
 }
 
-.activity-picker label {
-  flex: 1;
-  cursor: pointer;
+:deep(.el-segmented) {
+  --el-segmented-item-selected-bg-color: var(--green);
+  --el-segmented-item-selected-color: #ffffff;
+  width: 100%;
+  padding: 0.3rem;
+  background: #f1f6f4;
 }
 
-.activity-picker input {
-  position: absolute;
-  opacity: 0;
-}
-
-.activity-picker span {
-  display: grid;
-  height: 3rem;
-  place-items: center;
-  font-weight: 700;
-  background: #f7faf9;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  transition: 160ms ease;
-}
-
-.activity-picker input:checked + span {
-  color: #ffffff;
-  background: var(--green);
-  border-color: var(--green);
-}
-
-.activity-picker input:focus-visible + span {
-  outline: 3px solid rgb(85 169 152 / 30%);
+:deep(.el-segmented__item) {
+  min-height: 2.45rem;
+  font-weight: 750;
 }
 
 .activity-change-message {
@@ -343,15 +310,9 @@ h1 {
   color: #9f3a26;
 }
 
-.error-state button {
+.error-state .el-button {
   margin-top: 1rem;
-  padding: 0.65rem 0.85rem;
-  color: #ffffff;
   font-weight: 750;
-  background: #176b5b;
-  border: 0;
-  border-radius: 0.65rem;
-  cursor: pointer;
 }
 
 @media (max-width: 820px) {
@@ -362,20 +323,11 @@ h1 {
   .controls {
     grid-template-columns: 1fr;
   }
-
-  .activity-picker {
-    padding-top: 1.8rem;
-  }
 }
 
 @media (max-width: 480px) {
   .weather-app {
     width: min(100% - 1.25rem, 1120px);
-  }
-
-  .activity-picker {
-    flex-direction: column;
-    align-items: stretch;
   }
 }
 </style>

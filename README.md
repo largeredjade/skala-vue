@@ -136,3 +136,20 @@
 - AQI 3·4·5 단계에서 활동 점수를 각각 10·25·35점 감점
 - UV 6 이상에서 5점, UV 8 이상에서 활동에 따라 10~15점 감점
 - 기존 비, 기온, 습도, 풍속 기준과 실제 AQI·UV 데이터를 야외활동 추천에 함께 반영
+
+## UI Libraries
+
+### Code Challenge
+
+- Element Plus `el-card`, `el-input`, `el-switch`, `el-button`을 이용한 사용자 Form과 ElMessage 검증
+- `productQuantity`, `productRate` 상태와 `el-input-number` 사용
+- ElMessageBox 확인창, ElMessage 알림, `el-progress` 동기화 진행률 구현
+
+### Weather UI
+
+- Element Plus를 앱에 전역 등록하고 기본 CSS 적용
+- 도시 검색을 `el-input`, 활동 선택을 `el-segmented`와 `el-select`로 교체
+- 날씨 카드를 `el-card`, 날씨 상태를 `el-tag`, 상세보기를 `el-button`으로 표시
+- 단위 전환과 API 재요청 버튼에 `el-button` 적용
+- 활동 적합도를 `el-progress`, API 오류 안내를 ElMessage로 표시
+- 기존 scoped CSS와 Element Plus 색상 변수를 조합해 Weather Dashboard 디자인 유지

@@ -20,6 +20,12 @@ defineProps({
     <div>
       <p class="score-label">{{ selectedCityInfo.name }} · {{ selectedActivity }} 적합도</p>
       <strong>{{ activityScore }}<span>점</span></strong>
+      <el-progress
+        class="score-progress"
+        :percentage="activityScore"
+        :show-text="false"
+        :stroke-width="8"
+      />
     </div>
     <div class="recommendation-copy">
       <p v-if="activityScore >= 80">활동하기 좋은 조건이에요.</p>
@@ -61,6 +67,16 @@ defineProps({
   margin-left: 0.2rem;
   font-size: 0.9rem;
   font-weight: 650;
+}
+
+.score-progress {
+  width: 11rem;
+  margin-top: 0.65rem;
+  --el-color-primary: #9fe1cf;
+}
+
+:deep(.el-progress-bar__outer) {
+  background: rgb(255 255 255 / 20%);
 }
 
 .recommendation-copy {

@@ -8,19 +8,20 @@ defineProps({
 
 const emit = defineEmits(['update-query'])
 
-function updateQuery(event) {
-  emit('update-query', event.target.value)
+function updateQuery(query) {
+  emit('update-query', query)
 }
 </script>
 
 <template>
   <label class="search-field" for="city-search">
     <span>도시 검색</span>
-    <input
+    <el-input
       id="city-search"
-      type="search"
+      class="city-input"
       placeholder="서울, 수원, 부산"
-      :value="query"
+      clearable
+      :model-value="query"
       @input="updateQuery"
     />
   </label>
@@ -35,19 +36,14 @@ function updateQuery(event) {
   font-weight: 700;
 }
 
-.search-field input {
-  width: 100%;
-  height: 3rem;
-  padding: 0 0.9rem;
-  color: var(--ink);
-  background: #f7faf9;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  outline: none;
+.city-input {
+  --el-input-height: 3rem;
+  --el-input-border-radius: 0.75rem;
+  --el-input-focus-border-color: #55a998;
+  --el-input-hover-border-color: #8cc9bd;
 }
 
-.search-field input:focus {
-  border-color: #55a998;
-  box-shadow: 0 0 0 3px rgb(85 169 152 / 15%);
+:deep(.el-input__wrapper) {
+  background: #f7faf9;
 }
 </style>
