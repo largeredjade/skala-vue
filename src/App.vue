@@ -1,15 +1,19 @@
 <script setup>
 import { RouterLink, RouterView } from 'vue-router'
+import UnitToggler from './components/weather/UnitToggler.vue'
 </script>
 
 <template>
   <header class="app-header">
     <nav class="navigation" aria-label="주요 메뉴">
       <RouterLink class="brand" to="/">Weather Activity</RouterLink>
-      <div class="navigation-links">
-        <RouterLink to="/">날씨</RouterLink>
-        <RouterLink to="/activities">활동 가이드</RouterLink>
-        <RouterLink to="/about">소개</RouterLink>
+      <div class="navigation-tools">
+        <div class="navigation-links">
+          <RouterLink to="/">날씨</RouterLink>
+          <RouterLink to="/activities">활동 가이드</RouterLink>
+          <RouterLink to="/about">소개</RouterLink>
+        </div>
+        <UnitToggler />
       </div>
     </nav>
   </header>
@@ -59,6 +63,12 @@ import { RouterLink, RouterView } from 'vue-router'
   gap: 0.35rem;
 }
 
+.navigation-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .navigation-links a {
   padding: 0.55rem 0.8rem;
   border-radius: 999px;
@@ -84,6 +94,12 @@ import { RouterLink, RouterView } from 'vue-router'
 
   .navigation-links {
     width: 100%;
+  }
+
+  .navigation-tools {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .navigation-links a {

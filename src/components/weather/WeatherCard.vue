@@ -8,6 +8,10 @@ const props = defineProps({
     type: String,
     required: true,
   },
+  unitSymbol: {
+    type: String,
+    required: true,
+  },
 })
 
 const emit = defineEmits(['select-card', 'click-detail'])
@@ -32,7 +36,9 @@ function clickDetail() {
     </div>
 
     <div class="temperature-row">
-      <strong>{{ city.temp }}<span>℃</span></strong>
+      <strong
+        >{{ city.displayTemp }}<span>{{ unitSymbol }}</span></strong
+      >
       <span v-if="city.temp >= 25" class="temperature-label hot">더움</span>
       <span v-else class="temperature-label cool">선선함</span>
     </div>

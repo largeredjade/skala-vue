@@ -1,11 +1,15 @@
 <script setup>
 import { computed, ref, watch, watchEffect } from 'vue'
+import { useActivityStore } from '../../stores/activityStore'
+import { useConfigStore } from '../../stores/configStore'
 import ActivityRecommendation from './ActivityRecommendation.vue'
 import BaseDashboardCard from './BaseDashboardCard.vue'
 import SearchBar from './SearchBar.vue'
 import WeatherCard from './WeatherCard.vue'
 
 const emit = defineEmits(['show-detail'])
+const activityStore = useActivityStore()
+const configStore = useConfigStore()
 
 const weatherList = ref([
   {
@@ -36,8 +40,12 @@ const weatherList = ref([
 
 const searchQuery = ref('')
 const selectedCityInfo = ref(null)
-const selectedActivity = ref('산책')
-const activityChangeMessage = ref('산책 활동을 선택했습니다.')
+const activityChangeMessage = ref(`${activityStore.selectedActivity} 활동을 선택했습니다.`)
+
+const selectedActivity = computed({
+  get: () => activityStore.selectedActivity,
+  set: (activity) => activityStore.setActivity(activity),
+})
 
 function updateSearchQuery(query) {
   searchQuery.value = query
@@ -48,15 +56,21 @@ function selectCity(city) {
 }
 
 function showDetails(city) {
-  emit('show-detail', {
-    cityId: city.id,
-    activity: selectedActivity.value,
-  })
+  emit('show-detail', city.id)
 }
 
 const filteredWeatherList = computed(() => {
   const keyword = searchQuery.value.trim()
   return weatherList.value.filter((city) => city.name.includes(keyword))
+})
+
+const displayedWeatherList = computed(() => {
+  const cityList = searchQuery.value.trim() ? filteredWeatherList.value : weatherList.value
+
+  return cityList.map((city) => ({
+    ...city,
+    displayTemp: configStore.unit === 'celsius' ? city.temp : Math.round((city.temp * 9) / 5 + 32),
+  }))
 })
 
 const activityScore = computed(() => {
@@ -141,7 +155,9 @@ watchEffect(() => {
             </label>
           </fieldset>
 
-          <p class="activity-change-message">{{ activityChangeMessage }}</p>
+          <p class="activity-change-message">
+            {{ activityChangeMessage }} · 현재 {{ activityStore.activityLabel }}
+          </p>
         </div>
       </template>
 
@@ -162,10 +178,11 @@ watchEffect(() => {
       </template>
 
       <WeatherCard
-        v-for="city in searchQuery.trim() ? filteredWeatherList : weatherList"
+        v-for="city in displayedWeatherList"
         :key="city.id"
         :city="city"
         :selected-activity="selectedActivity"
+        :unit-symbol="configStore.unitSymbol"
         @select-card="selectCity"
         @click-detail="showDetails"
       />

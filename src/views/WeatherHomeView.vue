@@ -4,11 +4,8 @@ import WeatherParent from '../components/weather/WeatherParent.vue'
 
 const router = useRouter()
 
-function moveToDetail({ cityId, activity }) {
-  router.push({
-    path: '/weather/' + cityId,
-    query: { activity },
-  })
+function moveToDetail(cityId) {
+  router.push('/weather/' + cityId)
 }
 </script>
 

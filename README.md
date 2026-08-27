@@ -95,3 +95,22 @@
 - `WeatherDetailView`: Mock Data를 사용한 도시 날씨와 활동 추천 상세 화면
 - `WeatherAboutView`: Weather Activity 서비스 소개와 메인 RouterLink 제공
 - `ActivityGuideView` Customization: 산책, 러닝, 자전거가 민감한 날씨 조건 안내
+
+## Pinia
+
+### Code Challenge
+
+- counter Store의 `count` state, `doubleCount` getter, `increment` action
+- `StoreCounter` Component에서 counter Store 상태와 기능 사용
+
+### Weather Store
+
+- `configStore`에서 `unit` state, `unitSymbol` getter, `toggleUnit` action 관리
+- Navigation Bar의 `UnitToggler`로 섭씨와 화씨 전환
+- 메인과 상세 화면에서 섭씨 원본을 유지하고 computed로 ℃ / ℉ 표시값 계산
+
+### Customization
+
+- `activityStore`에서 `selectedActivity`, `activityLabel`, `setActivity` 관리
+- 메인과 상세 View에서 같은 산책, 러닝, 자전거 선택 상태 공유
+- selectedActivity를 Store로 옮긴 이유: 메인과 상세 페이지에서 같은 활동 선택을 공유하기 위해 전역 상태로 관리합니다.

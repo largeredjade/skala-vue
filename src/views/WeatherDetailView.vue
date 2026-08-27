@@ -2,8 +2,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import ActivityRecommendation from '../components/weather/ActivityRecommendation.vue'
+import { useActivityStore } from '../stores/activityStore'
+import { useConfigStore } from '../stores/configStore'
 
 const route = useRoute()
+const activityStore = useActivityStore()
+const configStore = useConfigStore()
 
 const weatherList = [
   {
@@ -35,16 +39,23 @@ const weatherList = [
 const selectedCityInfo = ref(null)
 const isReady = ref(false)
 const activityOptions = ['산책', '러닝', '자전거']
-const selectedActivity = ref('산책')
+const selectedActivity = computed({
+  get: () => activityStore.selectedActivity,
+  set: (activity) => activityStore.setActivity(activity),
+})
 
 onMounted(() => {
   selectedCityInfo.value = weatherList.find((city) => city.id === route.params.cityId) ?? null
+  isReady.value = true
+})
 
-  if (activityOptions.includes(route.query.activity)) {
-    selectedActivity.value = route.query.activity
+const displayTemperature = computed(() => {
+  if (!selectedCityInfo.value) {
+    return null
   }
 
-  isReady.value = true
+  const celsius = selectedCityInfo.value.temp
+  return configStore.unit === 'celsius' ? celsius : Math.round((celsius * 9) / 5 + 32)
 })
 
 const activityScore = computed(() => {
@@ -101,7 +112,7 @@ const activityScore = computed(() => {
       <dl class="weather-detail-list">
         <div>
           <dt>기온</dt>
-          <dd>{{ selectedCityInfo.temp }}℃</dd>
+          <dd>{{ displayTemperature }}{{ configStore.unitSymbol }}</dd>
         </div>
         <div>
           <dt>날씨</dt>
@@ -118,7 +129,7 @@ const activityScore = computed(() => {
       </dl>
 
       <fieldset class="activity-picker">
-        <legend>현재 선택 활동</legend>
+        <legend>현재 선택 활동 · {{ activityStore.activityLabel }}</legend>
         <label v-for="activity in activityOptions" :key="activity">
           <input v-model="selectedActivity" type="radio" :value="activity" />
           <span>{{ activity }}</span>
